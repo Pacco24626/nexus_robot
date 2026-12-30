@@ -1,0 +1,36 @@
+{
+  "entity": {
+    "sensor": {
+      "stato": { "default": "mdi:robot-vacuum" },
+      "avviso": { "default": "mdi:alert-circle-outline", "state": { "nessuno": "mdi:check-circle-outline" } },
+      "area_pulizia": { "default": "mdi:texture-box" },
+      "tempo_pulizia": { "default": "mdi:timer-outline" },
+      "area_totale": { "default": "mdi:texture-box" },
+      "tempo_totale": { "default": "mdi:timer-sand-complete" },
+      "pulizie_totali": { "default": "mdi:counter" },
+      "ultima_pulizia": { "default": "mdi:calendar-check" },
+      "fuori_rete_dal": { "default": "mdi:wifi-off" },
+      "ricambio_filtro": { "default": "mdi:air-filter" },
+      "ricambio_spazzola_laterale": { "default": "mdi:broom" },
+      "ricambio_spazzola_centrale": { "default": "mdi:rotate-orbit" },
+      "ricambio_panno": { "default": "mdi:water-outline" }
+    },
+    "select": {
+      "acqua": { "default": "mdi:water" }
+    },
+    "number": {
+      "volume": { "default": "mdi:volume-high" }
+    },
+    "switch": {
+      "non_disturbare": { "default": "mdi:sleep" },
+      "riprendi_dopo_ricarica": { "default": "mdi:play-circle-outline" },
+      "svuotamento_automatico": { "default": "mdi:delete-empty-outline" }
+    },
+    "button": {
+      "azzera_filtro": { "default": "mdi:restore" },
+      "azzera_spazzola_laterale": { "default": "mdi:restore" },
+      "azzera_spazzola_centrale": { "default": "mdi:restore" },
+      "azzera_panno": { "default": "mdi:restore" }
+    }
+  }
+}

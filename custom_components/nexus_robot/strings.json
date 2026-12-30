@@ -1,0 +1,266 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nexus Robot",
+        "description": "How do you want to connect the robot? With the app you just scan a QR code: the integration finds key and address by itself.",
+        "menu_options": {
+          "app": "With the Smart Life or Tuya Smart app (recommended)",
+          "manuale": "Manually, with device id, address and local key"
+        }
+      },
+      "app": {
+        "title": "App user code",
+        "description": "In the Smart Life (or Tuya Smart) app: Me → Settings → Account and Security → User Code.\n\nIt is needed only once, to read the robot's local key: afterwards everything goes through your home network.",
+        "data": {
+          "codice_utente": "User code"
+        }
+      },
+      "scan": {
+        "title": "Scan the QR code",
+        "description": "Open the app, tap the scan icon at the top right, scan the code and confirm the login. Then press Submit.",
+        "data": {
+          "qr": "QR code"
+        }
+      },
+      "scegli": {
+        "title": "Which robot?",
+        "description": "There are several robots in your account: choose the one to connect. Those marked ✓ are already added: choosing one updates its key and data.",
+        "data": {
+          "id": "Robot"
+        }
+      },
+      "indirizzo": {
+        "title": "Address of {nome}",
+        "description": "I did not hear {nome} announce itself on the network, or it does not answer at the address found. Enter its IP address (see your router, or the device information in the app).",
+        "data": {
+          "host": "IP address"
+        }
+      },
+      "manuale": {
+        "title": "Manual connection",
+        "description": "Device id and local key can be read with tinytuya or from a Tuya IoT project. Without the app the integration uses the data map of the robot it was built on (HG2), limited to the data the robot sends: robots with a different numbering are refused. If you can, use the app setup, which reads your robot's own map.",
+        "data": {
+          "nome": "Name",
+          "id": "Device id",
+          "host": "IP address",
+          "chiave_locale": "Local key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect {nome}",
+        "description": "{nome} answers, but not with the saved local key: this happens when the robot is paired again with the app. How do you want to reconnect it?",
+        "menu_options": {
+          "app": "With the Smart Life or Tuya Smart app (recommended)",
+          "chiave": "By typing the new local key"
+        }
+      },
+      "chiave": {
+        "title": "New key for {nome}",
+        "description": "The new local key (16 characters) and, if it changed, the IP address.",
+        "data": {
+          "host": "IP address",
+          "chiave_locale": "Local key"
+        }
+      }
+    },
+    "error": {
+      "qr_rifiutato": "Tuya did not return a QR code: {msg}. Check the user code.",
+      "non_confermato": "The login is not confirmed in the app ({msg}). Here is a new code: scan it and confirm.",
+      "non_raggiungibile": "The robot does not answer at that address. Is it on and in the same network as Home Assistant?",
+      "chiave_sbagliata": "The robot answers, but the local key is wrong.",
+      "chiave_formato": "The local key must be 16 characters long.",
+      "nessun_dato": "The robot answered without data: try again in a few seconds.",
+      "cloud_non_raggiungibile": "The Tuya cloud does not answer ({msg}): check the connection and press Submit again."
+    },
+    "abort": {
+      "already_configured": "This robot is already connected.",
+      "nessun_robot": "There are no Tuya robot vacuums in your account.",
+      "cloud_errore": "Could not read the devices from the Tuya cloud. Try again later.",
+      "versione_non_supportata": "The robot uses local protocol {versione}: for now Nexus Robot speaks only 3.3.",
+      "mappa_diversa": "The robot answers, but its data are numbered differently from the map Nexus Robot knows: commands would go to the wrong functions. Set it up with the app, which reads the robot's own map.",
+      "reauth_successful": "Robot reconnected.",
+      "dati_aggiornati": "The robot was already connected: key, data and address are updated.",
+      "robot_non_trovato": "The robot to reconnect is not in this account: log in to the app with the account it is paired with."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Address and key",
+        "description": "Change them if the robot got a new address or you paired it again in the app (the key changes).",
+        "data": {
+          "host": "IP address",
+          "chiave_locale": "Local key"
+        }
+      }
+    },
+    "error": {
+      "non_raggiungibile": "The robot does not answer at that address.",
+      "chiave_sbagliata": "The robot answers, but the local key is wrong.",
+      "chiave_formato": "The local key must be 16 characters long.",
+      "nessun_dato": "The robot answered without data: try again in a few seconds."
+    }
+  },
+  "entity": {
+    "vacuum": {
+      "robot": {
+        "name": "Robot"
+      }
+    },
+    "sensor": {
+      "stato": {
+        "name": "Status",
+        "state": {
+          "standby": "Standby",
+          "zone_clean": "Zone cleaning",
+          "part_clean": "Spot cleaning",
+          "cleaning": "Cleaning",
+          "paused": "Paused",
+          "goto_pos": "Going to point",
+          "pos_arrived": "Point reached",
+          "pos_unarrive": "Point not reached",
+          "goto_charge": "Returning to dock",
+          "charging": "Charging",
+          "charge_done": "Fully charged",
+          "sleep": "Sleeping",
+          "adapter_charging": "Charging",
+          "adapter_sleeping": "Sleeping while charging",
+          "base_charging": "Charging on the dock",
+          "base_sleeping": "Sleeping on the dock",
+          "chargecompleted": "Fully charged",
+          "chargego": "Charging",
+          "continuation_charging": "Charging to resume",
+          "docking": "Docking",
+          "edge": "Edge cleaning",
+          "explore": "Exploring",
+          "explore_clean": "Exploring and cleaning",
+          "mop_clean": "Mopping",
+          "pick_zone_clean": "Selected zone cleaning",
+          "random": "Random cleaning",
+          "smart": "Automatic cleaning",
+          "smart_clean": "Automatic cleaning",
+          "spot_clean": "Spot cleaning",
+          "wall_clean": "Wall cleaning",
+          "wall_follow": "Wall following"
+        }
+      },
+      "avviso": {
+        "name": "Alert",
+        "state": {
+          "nessuno": "None",
+          "low_power": "Low battery",
+          "poweroff": "Powered off",
+          "wheel_trap": "Wheel stuck",
+          "cannot_upgrade": "Update failed",
+          "collision_stuck": "Bumper stuck",
+          "dust_station_full": "Dust station full",
+          "tile_error": "Sensor error (tile_error)",
+          "lidar_speed_err": "Lidar: abnormal rotation",
+          "lidar_cover": "Lidar covered",
+          "lidar_point_err": "Lidar: abnormal reading",
+          "front_wall_dirty": "Front sensor dirty",
+          "psd_dirty": "Distance sensor dirty",
+          "middle_sweep": "Main brush stuck",
+          "side_sweep": "Side brush stuck",
+          "fan_speed": "Fan error",
+          "dustbox_out": "Dust bin removed",
+          "dustbox_full": "Dust bin full",
+          "no_dust_box": "Dust bin missing",
+          "dustbox_fullout": "Dust bin full or removed",
+          "trapped": "Robot trapped",
+          "pick_up": "Robot lifted",
+          "no_dust_water_box": "Tank missing",
+          "water_box_empty": "Water tank empty",
+          "forbid_area": "In a no-go zone",
+          "land_check": "Cliff sensors",
+          "findcharge_fail": "Cannot find the dock",
+          "battery_err": "Battery fault",
+          "kit_wheel": "Wheel module fault",
+          "kit_lidar": "Lidar module fault",
+          "kit_water_pump": "Water pump fault",
+          "sconosciuto": "Unnamed alert"
+        }
+      },
+      "area_pulizia": {
+        "name": "Last cleaning area"
+      },
+      "tempo_pulizia": {
+        "name": "Last cleaning duration"
+      },
+      "area_totale": {
+        "name": "Total area"
+      },
+      "tempo_totale": {
+        "name": "Total working time"
+      },
+      "pulizie_totali": {
+        "name": "Total cleanings"
+      },
+      "ultima_pulizia": {
+        "name": "Last cleaning"
+      },
+      "fuori_rete_dal": {
+        "name": "Offline since"
+      },
+      "ricambio_filtro": {
+        "name": "Filter"
+      },
+      "ricambio_spazzola_laterale": {
+        "name": "Side brush"
+      },
+      "ricambio_spazzola_centrale": {
+        "name": "Main brush"
+      },
+      "ricambio_panno": {
+        "name": "Mop cloth"
+      }
+    },
+    "binary_sensor": {
+      "problema": {
+        "name": "Problem"
+      }
+    },
+    "select": {
+      "acqua": {
+        "name": "Water",
+        "state": {
+          "closed": "Off",
+          "low": "Low",
+          "middle": "Medium",
+          "high": "High"
+        }
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Voice volume"
+      }
+    },
+    "switch": {
+      "non_disturbare": {
+        "name": "Do not disturb"
+      },
+      "riprendi_dopo_ricarica": {
+        "name": "Resume after recharge"
+      },
+      "svuotamento_automatico": {
+        "name": "Auto empty"
+      }
+    },
+    "button": {
+      "azzera_filtro": {
+        "name": "Reset filter"
+      },
+      "azzera_spazzola_laterale": {
+        "name": "Reset side brush"
+      },
+      "azzera_spazzola_centrale": {
+        "name": "Reset main brush"
+      },
+      "azzera_panno": {
+        "name": "Reset mop cloth"
+      }
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nexus Robot",
+        "description": "Come vuoi collegare il robot? Con l'app basta inquadrare un codice QR: chiave e indirizzo li trova l'integrazione.",
+        "menu_options": {
+          "app": "Con l'app Smart Life o Tuya Smart (consigliato)",
+          "manuale": "A mano, con identificativo, indirizzo e chiave locale"
+        }
+      },
+      "app": {
+        "title": "Codice utente dell'app",
+        "description": "Nell'app Smart Life (o Tuya Smart): Io → Impostazioni → Account e sicurezza → Codice utente.\n\nServe una volta sola, per leggere la chiave locale del robot: dopo, tutto passa dalla rete di casa.",
+        "data": {
+          "codice_utente": "Codice utente"
+        }
+      },
+      "scan": {
+        "title": "Inquadra il codice QR",
+        "description": "Apri l'app, tocca il simbolo di scansione in alto a destra, inquadra il codice e conferma l'accesso. Poi premi Invia.",
+        "data": {
+          "qr": "Codice QR"
+        }
+      },
+      "scegli": {
+        "title": "Quale robot?",
+        "description": "Nel tuo account ci sono più robot: scegli quello da collegare. Quelli con ✓ sono già aggiunti: sceglierli ne aggiorna chiave e dati.",
+        "data": {
+          "id": "Robot"
+        }
+      },
+      "indirizzo": {
+        "title": "Indirizzo di {nome}",
+        "description": "Non ho sentito {nome} annunciarsi in rete, o non risponde all'indirizzo trovato. Scrivi il suo indirizzo IP (lo trovi nel router o nell'app, tra le informazioni del dispositivo).",
+        "data": {
+          "host": "Indirizzo IP"
+        }
+      },
+      "manuale": {
+        "title": "Collegamento a mano",
+        "description": "Identificativo e chiave locale si leggono, per esempio, con tinytuya o dal progetto Tuya IoT. Senza l'app l'integrazione usa la mappa dei dati del robot su cui è nata (HG2), limitata ai dati che il robot manda: i robot con un'altra numerazione vengono rifiutati. Se puoi, usa la configurazione con l'app, che legge la mappa del tuo robot.",
+        "data": {
+          "nome": "Nome",
+          "id": "Identificativo del dispositivo",
+          "host": "Indirizzo IP",
+          "chiave_locale": "Chiave locale"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Ricollega {nome}",
+        "description": "{nome} risponde, ma non con la chiave locale salvata: succede quando il robot viene riassociato all'app. Come vuoi ricollegarlo?",
+        "menu_options": {
+          "app": "Con l'app Smart Life o Tuya Smart (consigliato)",
+          "chiave": "Scrivendo la chiave locale nuova"
+        }
+      },
+      "chiave": {
+        "title": "Chiave nuova di {nome}",
+        "description": "La chiave locale nuova (16 caratteri) e, se è cambiato, l'indirizzo IP.",
+        "data": {
+          "host": "Indirizzo IP",
+          "chiave_locale": "Chiave locale"
+        }
+      }
+    },
+    "error": {
+      "qr_rifiutato": "Tuya non ha dato il codice QR: {msg}. Controlla il codice utente.",
+      "non_confermato": "L'accesso non risulta confermato nell'app ({msg}). Ho preparato un codice nuovo: inquadralo e conferma.",
+      "non_raggiungibile": "Il robot non risponde a quell'indirizzo. È acceso e nella stessa rete di Home Assistant?",
+      "chiave_sbagliata": "Il robot risponde, ma la chiave locale non è quella giusta.",
+      "chiave_formato": "La chiave locale deve essere di 16 caratteri.",
+      "nessun_dato": "Il robot ha risposto senza dati: riprova tra qualche secondo.",
+      "cloud_non_raggiungibile": "Il cloud Tuya non risponde ({msg}): controlla la connessione e premi di nuovo Invia."
+    },
+    "abort": {
+      "already_configured": "Questo robot è già collegato.",
+      "nessun_robot": "Nel tuo account non ci sono robot aspirapolvere Tuya.",
+      "cloud_errore": "Non sono riuscito a leggere i dispositivi dal cloud Tuya. Riprova più tardi.",
+      "versione_non_supportata": "Il robot usa il protocollo locale {versione}: per ora Nexus Robot parla solo il 3.3.",
+      "mappa_diversa": "Il robot risponde, ma numera i dati in modo diverso dalla mappa che Nexus Robot conosce: i comandi andrebbero alle funzioni sbagliate. Configuralo con l'app, che legge la mappa del robot.",
+      "reauth_successful": "Robot ricollegato.",
+      "dati_aggiornati": "Il robot era già collegato: chiave, dati e indirizzo sono aggiornati.",
+      "robot_non_trovato": "In questo account non c'è il robot da ricollegare: entra nell'app con l'account a cui è associato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Indirizzo e chiave",
+        "description": "Da cambiare se il robot ha cambiato indirizzo o se l'hai riassociato all'app (la chiave cambia).",
+        "data": {
+          "host": "Indirizzo IP",
+          "chiave_locale": "Chiave locale"
+        }
+      }
+    },
+    "error": {
+      "non_raggiungibile": "Il robot non risponde a quell'indirizzo.",
+      "chiave_sbagliata": "Il robot risponde, ma la chiave locale non è quella giusta.",
+      "chiave_formato": "La chiave locale deve essere di 16 caratteri.",
+      "nessun_dato": "Il robot ha risposto senza dati: riprova tra qualche secondo."
+    }
+  },
+  "entity": {
+    "vacuum": {
+      "robot": {
+        "name": "Robot"
+      }
+    },
+    "sensor": {
+      "stato": {
+        "name": "Stato",
+        "state": {
+          "standby": "In attesa",
+          "zone_clean": "Pulizia a zone",
+          "part_clean": "Pulizia localizzata",
+          "cleaning": "Pulizia",
+          "paused": "In pausa",
+          "goto_pos": "Va al punto",
+          "pos_arrived": "Arrivato al punto",
+          "pos_unarrive": "Punto non raggiunto",
+          "goto_charge": "Torna alla base",
+          "charging": "In carica",
+          "charge_done": "Carica completa",
+          "sleep": "A riposo",
+          "adapter_charging": "In carica",
+          "adapter_sleeping": "A riposo in carica",
+          "base_charging": "In carica alla base",
+          "base_sleeping": "A riposo alla base",
+          "chargecompleted": "Carica completa",
+          "chargego": "In carica",
+          "continuation_charging": "In carica per riprendere",
+          "docking": "Aggancio alla base",
+          "edge": "Pulizia dei bordi",
+          "explore": "Esplorazione",
+          "explore_clean": "Esplorazione e pulizia",
+          "mop_clean": "Lavaggio",
+          "pick_zone_clean": "Pulizia della zona scelta",
+          "random": "Pulizia casuale",
+          "smart": "Pulizia automatica",
+          "smart_clean": "Pulizia automatica",
+          "spot_clean": "Pulizia localizzata",
+          "wall_clean": "Pulizia lungo le pareti",
+          "wall_follow": "Lungo le pareti"
+        }
+      },
+      "avviso": {
+        "name": "Avviso",
+        "state": {
+          "nessuno": "Nessuno",
+          "low_power": "Batteria scarica",
+          "poweroff": "Spento",
+          "wheel_trap": "Ruota bloccata",
+          "cannot_upgrade": "Aggiornamento non riuscito",
+          "collision_stuck": "Paraurti bloccato",
+          "dust_station_full": "Base di svuotamento piena",
+          "tile_error": "Errore del sensore (tile_error)",
+          "lidar_speed_err": "Laser: rotazione anomala",
+          "lidar_cover": "Laser coperto",
+          "lidar_point_err": "Laser: lettura anomala",
+          "front_wall_dirty": "Sensore frontale sporco",
+          "psd_dirty": "Sensore di distanza sporco",
+          "middle_sweep": "Spazzola centrale bloccata",
+          "side_sweep": "Spazzola laterale bloccata",
+          "fan_speed": "Ventola anomala",
+          "dustbox_out": "Contenitore della polvere tolto",
+          "dustbox_full": "Contenitore della polvere pieno",
+          "no_dust_box": "Contenitore della polvere mancante",
+          "dustbox_fullout": "Contenitore pieno o tolto",
+          "trapped": "Robot incastrato",
+          "pick_up": "Robot sollevato",
+          "no_dust_water_box": "Serbatoio mancante",
+          "water_box_empty": "Serbatoio dell'acqua vuoto",
+          "forbid_area": "In una zona vietata",
+          "land_check": "Sensori anticaduta",
+          "findcharge_fail": "Non trova la base",
+          "battery_err": "Batteria guasta",
+          "kit_wheel": "Modulo ruote guasto",
+          "kit_lidar": "Modulo laser guasto",
+          "kit_water_pump": "Pompa dell'acqua guasta",
+          "sconosciuto": "Avviso senza nome"
+        }
+      },
+      "area_pulizia": {
+        "name": "Superficie dell'ultima pulizia"
+      },
+      "tempo_pulizia": {
+        "name": "Durata dell'ultima pulizia"
+      },
+      "area_totale": {
+        "name": "Superficie totale"
+      },
+      "tempo_totale": {
+        "name": "Tempo di lavoro totale"
+      },
+      "pulizie_totali": {
+        "name": "Pulizie totali"
+      },
+      "ultima_pulizia": {
+        "name": "Ultima pulizia"
+      },
+      "fuori_rete_dal": {
+        "name": "Fuori rete dal"
+      },
+      "ricambio_filtro": {
+        "name": "Filtro"
+      },
+      "ricambio_spazzola_laterale": {
+        "name": "Spazzola laterale"
+      },
+      "ricambio_spazzola_centrale": {
+        "name": "Spazzola centrale"
+      },
+      "ricambio_panno": {
+        "name": "Panno"
+      }
+    },
+    "binary_sensor": {
+      "problema": {
+        "name": "Problema"
+      }
+    },
+    "select": {
+      "acqua": {
+        "name": "Acqua",
+        "state": {
+          "closed": "Chiusa",
+          "low": "Bassa",
+          "middle": "Media",
+          "high": "Alta"
+        }
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Volume della voce"
+      }
+    },
+    "switch": {
+      "non_disturbare": {
+        "name": "Non disturbare"
+      },
+      "riprendi_dopo_ricarica": {
+        "name": "Riprendi dopo la ricarica"
+      },
+      "svuotamento_automatico": {
+        "name": "Svuotamento automatico"
+      }
+    },
+    "button": {
+      "azzera_filtro": {
+        "name": "Azzera filtro"
+      },
+      "azzera_spazzola_laterale": {
+        "name": "Azzera spazzola laterale"
+      },
+      "azzera_spazzola_centrale": {
+        "name": "Azzera spazzola centrale"
+      },
+      "azzera_panno": {
+        "name": "Azzera panno"
+      }
+    }
+  }
+}

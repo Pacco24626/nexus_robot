@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova Nexus Robot</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- il carattere delle icone va dichiarato nel documento: dentro uno shadow root @font-face non vale -->
+<link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 18px; background: #eef1f5; font-family: Roboto, system-ui, sans-serif; color: #1f2933; }
+  body.scuro { background: #111418; color: #e1e1e1; }
+  #plancia { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  figure { margin: 0; width: var(--larghezza, 500px); }
+  figcaption { font-size: 14px; font-weight: 600; color: #46525f; padding: 0 2px 8px; }
+  body.scuro figcaption { color: #9aa5b1; }
+  ha-card { display: block; background: var(--card-background-color); border-radius: 12px; border: 1px solid var(--divider-color); }
+  :root { --card-background-color: #fff; --primary-text-color: #212121; --secondary-text-color: #727272; --divider-color: rgba(0,0,0,.12); }
+  body.scuro { --card-background-color: #1c1c1c; --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --divider-color: rgba(225,225,225,.12); }
+  pre#esito { white-space: pre-wrap; font: 13px ui-monospace, Consolas, monospace; background: #fff; color: #1f2933; padding: 14px 18px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<div id="plancia"></div>
+<pre id="esito">in corso...</pre>
+
+<script type="module">
+// ha-icon finto: l'icona MDI con il carattere ufficiale, nel suo shadow root
+class HaIcon extends HTMLElement {
+  static get observedAttributes() { return ["icon"]; }
+  connectedCallback() { this._disegna(); }
+  attributeChangedCallback() { this._disegna(); }
+  _disegna() {
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    const nome = (this.getAttribute("icon") || "").replace("mdi:", "");
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css"><style>:host{display:inline-flex;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);align-items:center;justify-content:center}.mdi{font-size:var(--mdc-icon-size,24px);line-height:1}</style><span class="mdi mdi-${nome}"></span>`;
+  }
+}
+customElements.define("ha-icon", HaIcon);
+customElements.define("ha-card", class extends HTMLElement {});
+
+const { CASI, VAC, fintoHass, stati } = await import("./casi.js");
+await import("../../custom_components/nexus_robot/www/nexus-robot-card.js");
+
+const parametri = new URLSearchParams(location.search);
+const scuro = parametri.get("tema") === "scuro";
+const soloCaso = parametri.get("caso");
+const larghezza = parametri.get("larghezza") || "500px";
+document.documentElement.style.setProperty("--larghezza", larghezza);
+if (scuro) document.body.classList.add("scuro");
+if (parametri.get("solo") === "1") document.getElementById("esito").style.display = "none";
+
+const attendi = (ms) => new Promise((r) => setTimeout(r, ms));
+const carte = {};
+const plancia = document.getElementById("plancia");
+for (const [nome, [didascalia, caso]] of Object.entries(CASI)) {
+  if (soloCaso && nome !== soloCaso) continue;
+  const figura = document.createElement("figure");
+  const f = document.createElement("figcaption");
+  f.textContent = didascalia;
+  figura.appendChild(f);
+  const carta = document.createElement("nexus-robot-card");
+  carta.setConfig({ entity: VAC });
+  carta.hass = fintoHass(caso, scuro);
+  figura.appendChild(carta);
+  plancia.appendChild(figura);
+  carte[nome] = carta;
+}
+await attendi(100);
+
+// -- controlli automatici --------------------------------------------------
+const righe = [];
+let ok = 0, no = 0;
+function v(descrizione, condizione) {
+  if (condizione) { ok += 1; righe.push(`  ok   ${descrizione}`); } else { no += 1; righe.push(`  NO   ${descrizione}`); }
+}
+const $ = (carta, sel) => carta.shadowRoot.querySelector(sel);
+const $$ = (carta, sel) => [...carta.shadowRoot.querySelectorAll(sel)];
+const testo = (carta, sel) => ($(carta, sel) || {}).textContent || "";
+const tasti = (carta) => $$(carta, ".cmd button").map((b) => b.textContent.trim());
+
+if (!soloCaso) {
+  righe.push("Disegno dei casi");
+  const c = carte;
+  v("base: pastiglia «In base»", testo(c.base, ".pill") === "In base");
+  v("base: batteria 100 % al centro", testo(c.base, ".centro b").startsWith("100"));
+  v("base: un tasto largo «Avvia pulizia»", tasti(c.base).join() === "Avvia pulizia" && $(c.base, ".cmd .largo"));
+  v("base: «Trova» c'e', «Pulisci qui» no (in base)", $$(c.base, ".piccoli button").length === 1);
+  v("base: ultima pulizia senza data (contatore mai salito)", testo(c.base, ".sotto") === "Ultima pulizia: 45 m² in 42 min");
+  v("base: 4 ricambi, filtro 81 %", $$(c.base, ".ric").length === 4 && testo(c.base, ".ric .pc").startsWith("81"));
+  v("base: niente avvisi", $$(c.base, ".banner").length === 0);
+  v("base: aspirazione normale selezionata", testo(c.base, ".opz .seg button.on") === "Normale");
+  v("base: acqua con 4 valori, media selezionata", $$(c.base, ".riq.acqua .seg button").length === 4 && testo(c.base, ".riq.acqua button.on") === "Media");
+  // in italiano le migliaia hanno il punto solo da 10.000 in su (regola CLDR, la stessa di Home Assistant)
+  v("base: totali 48, 1714 m², 29 h", $$(c.base, ".info .v").map((n) => n.textContent).join("|") === "48|1714 m²|29 h");
+  v("base: i totali stanno nella tendina «Dati storici», chiusa", $(c.base, "details.storici .info") && !$(c.base, "details.storici").open && !$(c.base, "details.storici").hidden && $(c.base, "details.storici summary").textContent.trim() === "Dati storici");
+  v("base: media 36 m² in 36 min nei dati storici, non nelle impostazioni", $$(c.base, "details.storici .riga").some((r) => r.textContent.includes("36 m² in 36 min")) && !$$(c.base, '[data-s="righe"] .riga').some((r) => r.textContent.includes("Media")));
+  v("base: la tendina dice da quando contano i totali", testo(c.base, "details.storici .nota").startsWith("Da quando il robot è nuovo"));
+  v("solo aspirapolvere: senza totali la tendina non c'e'", $(c.solo_vac, "details.storici").hidden && getComputedStyle($(c.solo_vac, "details.storici")).display === "none");
+  v("base: la ghiera e' piena e verde", $(c.base, ".arco").getAttribute("class") === "arco verde" && parseFloat($(c.base, ".arco").getAttribute("stroke-dasharray")) > 650);
+  v("carica: ghiera che respira", $(c.carica, ".scena").classList.contains("carica"));
+  v("carica: ultima pulizia «ieri alle 21:40»", testo(c.carica, ".sotto").startsWith("Ultima pulizia: ieri alle 21:40"));
+  v("pulisce: pastiglia blu e scena che lavora", $(c.pulisce, ".pill").classList.contains("blu") && $(c.pulisce, ".scena").classList.contains("lavora"));
+  v("pulisce: m² al centro, minuti e batteria sotto", testo(c.pulisce, ".centro b").startsWith("9") && testo(c.pulisce, ".centro span") === "12 min · batteria 78 %");
+  v("pulisce: Pausa e Alla base", tasti(c.pulisce).join() === "Pausa,Alla base");
+  v("pausa: «Fermo da 4 minuti»", testo(c.pausa, ".sotto").startsWith("Fermo da 4 minuti"));
+  v("pausa: Riprendi e Alla base, scena ferma", tasti(c.pausa).join() === "Riprendi,Alla base" && !$(c.pausa, ".scena").classList.contains("lavora"));
+  v("rientra: Ferma e Pulisci ancora, pavimento veloce", tasti(c.rientra).join() === "Ferma,Pulisci ancora" && $(c.rientra, ".scena").classList.contains("rientra"));
+  v("bloccato: avviso rosso con il nome", $(c.bloccato, ".banner.rosso") && testo(c.bloccato, ".banner b") === "Turbo è bloccato");
+  v("bloccato: pastiglia «serve aiuto» rossa", testo(c.bloccato, ".pill").includes("serve aiuto") && $(c.bloccato, ".pill").classList.contains("rosso"));
+  v("pieno: due avvisi, tutti e due ambra", $$(c.pieno, ".banner.ambra").length === 2);
+  v("senza nome (ambra) mentre pulisce: avviso generico, il robot continua", $$(c.senza_nome, ".banner.ambra").length === 1 && $(c.senza_nome, ".scena").classList.contains("lavora") && testo(c.senza_nome, ".pill") === "Pulizia in corso");
+  v("in base con avviso: «In base» e l'avviso sotto", testo(c.in_base_avviso, ".pill") === "In base" && $$(c.in_base_avviso, ".banner").length === 1);
+  v("ricambio: filtro basso, in ambra, con le ore", $(c.ricambio, ".ric.basso") && testo(c.ricambio, ".ric.basso .st") === "Da cambiare: ancora 9 ore di lavoro");
+  v("ricambio: le stime in giorni e mesi", $$(c.ricambio, ".ric .st").map((n) => n.textContent).includes("Al ritmo di adesso, circa 4 mesi"));
+  v("attesa: Avvia e Alla base, «In attesa»", tasti(c.attesa).join() === "Avvia pulizia,Alla base" && testo(c.attesa, ".pill") === "In attesa");
+  v("offline: tutto spento e disattivato", $(c.offline, ".scena").classList.contains("spento") && $$(c.offline, ".cmd button:not([disabled])").length === 0 && $$(c.offline, ".opz button:not([disabled])").length === 0);
+  v("offline: i totali con un trattino, non «Non disp…»", $$(c.offline, ".info .v").every((n) => n.textContent === "\u2014"));
+  v("offline: l'ora vera dal sensore, non quella del riavvio", testo(c.offline, ".sotto") === "Non risponde da ieri alle 22:12");
+  v("offline: «Ultimo dato» ieri alle 22:12", $$(c.offline, ".riga").some((r) => r.textContent === "Ultimo datoieri alle 22:12"));
+  v("base: «Ultimo dato» adesso", $$(c.base, ".riga").some((r) => r.textContent === "Ultimo datoadesso"));
+  v("solo aspirapolvere: niente riga «Ultimo dato»", !$$(c.solo_vac, ".riga").some((r) => r.textContent.startsWith("Ultimo dato")));
+  v("offline: l'aspirazione resta visibile (spenta)", $$(c.offline, ".opz .seg button").length === 7);
+  v("offline: i ricambi si aprono, non si azzerano", $$(c.offline, ".ric[data-apri]").length === 4);
+  v("tre acque, senza non disturbare: due riquadri", $$(c.tre_acque, ".opz .riq").length === 2 && $(c.tre_acque, ".opz.n2"));
+  v("solo aspirapolvere: niente ricambi, totali, acqua", $$(c.solo_vac, ".ric").length === 0 && $$(c.solo_vac, ".info .riq").length === 0 && !$(c.solo_vac, ".riq.acqua"));
+  v("solo aspirapolvere: comandi e aspirazione restano", tasti(c.solo_vac).join() === "Avvia pulizia" && $$(c.solo_vac, ".opz .seg button").length === 3);
+
+  righe.push("", "Correzioni della revisione del 30/12");
+  v("acqua chiusa: «Chiusa»", testo(c.base, ".riq.acqua .seg button") === "Chiusa");
+  v("4 acque con l'aspirazione: due colonne, non disturbare sotto", Boolean($(c.base, ".opz.q4")));
+  v("4 acque senza aspirazione: niente disposizione a due colonne", !$(c.senza_aspirazione, ".opz.q4") && $$(c.senza_aspirazione, ".opz .riq").length === 2);
+  v("4 acque, con o senza aspirazione: segnate per la vista stretta", Boolean($(c.senza_aspirazione, ".opz.a4")) && Boolean($(c.base, ".opz.a4")) && !$(c.tre_acque, ".opz.a4"));
+  v("i segmenti hanno il nome del gruppo", Boolean($(c.base, '.seg[role="group"][aria-label="Aspirazione"]')) && Boolean($(c.base, '.seg[role="group"][aria-label="Acqua"]')));
+  v("ambra mentre pulisce: pastiglia blu e scena che lavora", $(c.ambra_pulisce, ".pill").classList.contains("blu") && $(c.ambra_pulisce, ".scena").classList.contains("lavora") && $$(c.ambra_pulisce, ".banner.ambra").length === 1);
+  v("rosso mentre il robot dice «pulisce»: fermo, serve aiuto", testo(c.bloccato_pulendo, ".pill").includes("serve aiuto") && !$(c.bloccato_pulendo, ".scena").classList.contains("lavora"));
+  v("rosso mentre «pulisce»: nessun tasto che non c'e'", testo(c.bloccato_pulendo, ".banner span").endsWith("Liberalo e appoggialo per terra."));
+  v("in pausa: «poi premi Riprendi» e il tasto Riprendi c'e'", testo(c.bloccato, ".banner span").endsWith(", poi premi Riprendi.") && tasti(c.bloccato).includes("Riprendi"));
+  v("in carica: «batteria scarica» non si mostra", $$(c.batteria_in_base, ".banner").length === 0 && testo(c.batteria_in_base, ".pill") === "In base · in carica");
+  v("stato che HA non sa tradurre: il robot resta raggiungibile", !$(c.stato_nuovo, ".scena").classList.contains("spento") && $(c.stato_nuovo, ".sc.on") && $$(c.stato_nuovo, ".cmd button:not([disabled])").length > 0);
+  v("unita' US: 484 ft² al centro, non 45", testo(c.unita_us, ".centro b") === "484ft²");
+  v("durata in ore nel sensore: 42 min al centro", testo(c.unita_us, ".centro span") === "42 min · batteria 75 %");
+  const sw = $(c.dnd_ignoto, ".sw");
+  v("non disturbare senza valore: ne' acceso ne' spento", sw.classList.contains("ignoto") && !sw.classList.contains("on") && !sw.hasAttribute("aria-checked") && sw.disabled && testo(c.dnd_ignoto, ".riq.dnd .n") === "\u2014");
+
+  righe.push("", "Tasti");
+  const prova = carte.base;
+  const h = prova._hass;
+  $(prova, '.cmd button[data-a="avvia"]').click();
+  const avviaOra = $(prova, '.cmd button[data-a="avvia"]');
+  v("Avvia: il tasto aspetta mentre parte il comando (resta raggiungibile)", avviaOra.getAttribute("aria-disabled") === "true" && !avviaOra.disabled);
+  const chiamatePrima = h.chiamate.length;
+  avviaOra.click();
+  v("Avvia: un secondo tocco mentre aspetta non manda niente", h.chiamate.length === chiamatePrima);
+  await attendi(250);
+  v("Avvia -> vacuum.start sul robot", h.chiamate.at(-1) && h.chiamate.at(-1).servizio === "start" && h.chiamate.at(-1).dati.entity_id === VAC);
+  v("Avvia: riscontro «Pulizia avviata.»", testo(prova, ".riscontro") === "Pulizia avviata.");
+  $(prova, '.seg button[data-v="strong"]').click();
+  await attendi(250);
+  v("Aspirazione forte -> vacuum.set_fan_speed strong", h.chiamate.at(-1).servizio === "set_fan_speed" && h.chiamate.at(-1).dati.fan_speed === "strong");
+  $(prova, '.riq.acqua button[data-v="high"]').click();
+  await attendi(250);
+  v("Acqua alta -> select.select_option sull'entita' acqua", h.chiamate.at(-1).dominio === "select" && h.chiamate.at(-1).dati.option === "high" && h.chiamate.at(-1).dati.entity_id === "select.turbo_water");
+  $(prova, '.sw[data-a="dnd"]').click();
+  v("Non disturbare: mentre parte il comando la levetta si attenua", $(prova, ".sw.attesa") && getComputedStyle($(prova, ".sw")).opacity === "0.6");
+  await attendi(250);
+  v("Non disturbare: a comando finito torna piena", !$(prova, ".sw.attesa"));
+  v("Non disturbare -> switch.turn_on", h.chiamate.at(-1).dominio === "switch" && h.chiamate.at(-1).servizio === "turn_on");
+  const primo = h.chiamate.length;
+  $(prova, '.ric[data-v="filtro"]').click();
+  await attendi(30);
+  v("Ricambio, primo tocco: chiede conferma, non azzera", h.chiamate.length === primo && $(prova, ".ric.conferma") && testo(prova, ".ric.conferma .st").startsWith("Tocca ancora"));
+  $(prova, '.ric[data-v="filtro"]').click();
+  await attendi(250);
+  v("Ricambio, secondo tocco: button.press sull'azzeramento del filtro", h.chiamate.at(-1).servizio === "press" && h.chiamate.at(-1).dati.entity_id === "button.turbo_reset_filter");
+  v("Filtro: «azzerato»", testo(prova, ".riscontro") === "Filtro: azzerato.");
+  $(prova, '.ric[data-v="spazzola_laterale"]').click();
+  await attendi(30);
+  $(prova, '.ric[data-v="spazzola_laterale"]').click();
+  await attendi(250);
+  v("Spazzola laterale: «azzerata»", testo(prova, ".riscontro") === "Spazzola laterale: azzerata.");
+  $(prova, '.ric[data-v="panno"]').click();
+  await attendi(3200);
+  v("Ricambio: la conferma scade da sola dopo 3 s", !$(prova, ".ric.conferma"));
+  let aperto = null;
+  prova.addEventListener("hass-more-info", (e) => { aperto = e.detail.entityId; }, { once: true });
+  $(prova, ".info .riq").click();
+  v("Totale pulizie: apre la finestra dell'entita'", aperto === "sensor.turbo_total_cleanings");
+  const r = carte.rifiuta;
+  $(r, '.cmd button[data-a="avvia"]').click();
+  await attendi(100);
+  v("Robot che rifiuta: il motivo in rosso", testo(r, ".riscontro").startsWith("Non riuscito: Turbo non e' raggiungibile") && $(r, ".riscontro.errore"));
+
+  righe.push("", "Aggiornamenti");
+  const svg = $(carte.pulisce, "svg");
+  const spazzola = $(carte.pulisce, ".spazzola");
+  carte.pulisce.hass = fintoHass({ status: "cleaning", bat: 77, min: 13, mq: 10 }, scuro);
+  v("un hass nuovo non ridisegna il robot (le spazzole non ripartono)", $(carte.pulisce, "svg") === svg && $(carte.pulisce, ".spazzola") === spazzola);
+  v("ma i numeri si aggiornano", testo(carte.pulisce, ".centro span") === "13 min · batteria 77 %");
+  carte.pulisce.hass = fintoHass({ status: "goto_charge", bat: 76, min: 13, mq: 10 }, scuro);
+  v("da pulizia a rientro: comandi e pastiglia cambiano", tasti(carte.pulisce).join() === "Ferma,Pulisci ancora" && testo(carte.pulisce, ".pill") === "Torna alla base");
+  const dettagli = $(carte.base, "details");
+  dettagli.open = true;
+  carte.base.hass = fintoHass({ bat: 99 }, scuro);
+  v("i dettagli aperti restano aperti", $(carte.base, "details").open === true);
+  // chi usa la tastiera: il focus resta sul tasto anche se la sezione si riscrive
+  const forte = $(carte.attesa, '.seg button[data-v="strong"]');
+  forte.focus();
+  carte.attesa.hass = fintoHass({ status: "standby", bat: 88, asp: "strong" }, scuro);
+  const attivo = carte.attesa.shadowRoot.activeElement;
+  // da stretta l'acqua a 4 valori prende tutta la riga anche senza aspirazione
+  const figura = carte.senza_aspirazione.parentElement;
+  figura.style.width = "370px";
+  await attendi(50);
+  const blocco = $(carte.senza_aspirazione, ".opz").getBoundingClientRect().width;
+  const riqAcqua = $(carte.senza_aspirazione, ".riq.acqua").getBoundingClientRect().width;
+  const nomiInteri = $$(carte.senza_aspirazione, ".riq.acqua .seg button").every((b) => b.scrollWidth <= b.clientWidth);
+  figura.style.width = "";
+  v("stretta, 4 acque senza aspirazione: acqua su tutta la riga, nomi interi", Math.abs(blocco - riqAcqua) < 2 && nomiInteri);
+  // da stretta, a tendina aperta, i totali si leggono interi (1714 m² compreso)
+  const figBase = carte.base.parentElement;
+  const tendina = $(carte.base, "details.storici");
+  figBase.style.width = "370px";
+  tendina.open = true;
+  await attendi(50);
+  const totaliInteri = $$(carte.base, "details.storici .info .v").every((n) => n.scrollWidth <= n.clientWidth);
+  tendina.open = false;
+  figBase.style.width = "";
+  v("stretta, dati storici aperti: i totali si leggono interi", totaliInteri);
+  v("il focus resta su «Forte» dopo l'aggiornamento", attivo && attivo !== forte && attivo.dataset.v === "strong" && attivo.classList.contains("on"));
+}
+
+document.getElementById("esito").textContent = `${righe.join("\n")}\n\n${ok} passate, ${no} fallite`;
+window.esitoProve = { ok, no };
+</script>
+</body>
+</html>
