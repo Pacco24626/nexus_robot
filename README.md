@@ -1,6 +1,6 @@
-<img src="icons/logo.png" alt="Nexus Robot" width="360">
+<img src="icons/logo.png" alt="Nexus Robot Vacuum" width="440">
 
-# Nexus Robot
+# Nexus Robot Vacuum
 
 Robot aspirapolvere Tuya comandati in rete locale, senza cloud, con la loro card.
 
@@ -15,7 +15,7 @@ L'integrazione Tuya di Home Assistant passa dal cloud: lo stato arriva a scatti
 corso»), gli avvisi del robot non diventano entità e con internet giù non si
 comanda niente.
 
-Nexus Robot parla direttamente con il robot nella rete di casa, con il suo
+Nexus Robot Vacuum parla direttamente con il robot nella rete di casa, con il suo
 protocollo locale (Tuya 3.3):
 
 - lo stato arriva nell'istante in cui cambia, e i comandi partono anche senza internet;
@@ -42,16 +42,16 @@ non basta a capirlo: lo dice la configurazione.
 Se il tuo robot usa nomi diversi, le funzioni che mancano semplicemente non compaiono:
 per esempio, senza `switch_charge` non c'è il ritorno alla base, senza `electricity_left`
 non c'è la batteria. Se lo provi su un altro modello, apri una segnalazione e allega la
-diagnostica (*Dispositivi e servizi → Nexus Robot → ⋮ → Scarica diagnostica*): non
+diagnostica (*Dispositivi e servizi → Nexus Robot Vacuum → ⋮ → Scarica diagnostica*): non
 contiene né chiave, né identificativo, né indirizzo, e contiene la mappa dei dati.
 
 ## Installazione
 
 1. In **HACS** (da Home Assistant 2026.11 si chiama **Marketplace**, in *Impostazioni*)
    aggiungi questo repository come *repository personalizzato* di categoria **Integration**:
-   `https://github.com/Pacco24626/nexus_robot`, poi installa **Nexus Robot**.
+   `https://github.com/Pacco24626/nexus_robot`, poi installa **Nexus Robot Vacuum**.
 2. Riavvia Home Assistant.
-3. **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Nexus Robot**.
+3. **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → Nexus Robot Vacuum**.
 
 ## Configurazione
 
@@ -103,7 +103,7 @@ animazioni: true     # facoltativo: false ferma il disegno
 
 Basta l'aspirapolvere: le altre entità la card le trova da sola fra quelle dello stesso
 robot, anche se sono state rinominate. Si aggiunge anche dall'editor delle plance cercando
-**Nexus Robot**. La card la serve e la registra l'integrazione: nessuna risorsa da
+**Nexus Robot Vacuum**. La card la serve e la registra l'integrazione: nessuna risorsa da
 aggiungere a mano.
 
 ## Entità

@@ -1,4 +1,4 @@
-"""La base comune delle entita' di Nexus Robot."""
+"""La base comune delle entita' di Nexus Robot Vacuum."""
 
 from __future__ import annotations
 

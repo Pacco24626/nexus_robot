@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Nexus Robot",
+        "title": "Nexus Robot Vacuum",
         "description": "Come vuoi collegare il robot? Con l'app basta inquadrare un codice QR: chiave e indirizzo li trova l'integrazione.",
         "menu_options": {
           "app": "Con l'app Smart Life o Tuya Smart (consigliato)",
@@ -77,8 +77,8 @@
       "already_configured": "Questo robot è già collegato.",
       "nessun_robot": "Nel tuo account non ci sono robot aspirapolvere Tuya.",
       "cloud_errore": "Non sono riuscito a leggere i dispositivi dal cloud Tuya. Riprova più tardi.",
-      "versione_non_supportata": "Il robot usa il protocollo locale {versione}: per ora Nexus Robot parla solo il 3.3.",
-      "mappa_diversa": "Il robot risponde, ma numera i dati in modo diverso dalla mappa che Nexus Robot conosce: i comandi andrebbero alle funzioni sbagliate. Configuralo con l'app, che legge la mappa del robot.",
+      "versione_non_supportata": "Il robot usa il protocollo locale {versione}: per ora Nexus Robot Vacuum parla solo il 3.3.",
+      "mappa_diversa": "Il robot risponde, ma numera i dati in modo diverso dalla mappa che Nexus Robot Vacuum conosce: i comandi andrebbero alle funzioni sbagliate. Configuralo con l'app, che legge la mappa del robot.",
       "reauth_successful": "Robot ricollegato.",
       "dati_aggiornati": "Il robot era già collegato: chiave, dati e indirizzo sono aggiornati.",
       "robot_non_trovato": "In questo account non c'è il robot da ricollegare: entra nell'app con l'account a cui è associato."

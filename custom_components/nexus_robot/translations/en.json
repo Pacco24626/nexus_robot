@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Nexus Robot",
+        "title": "Nexus Robot Vacuum",
         "description": "How do you want to connect the robot? With the app you just scan a QR code: the integration finds key and address by itself.",
         "menu_options": {
           "app": "With the Smart Life or Tuya Smart app (recommended)",
@@ -77,8 +77,8 @@
       "already_configured": "This robot is already connected.",
       "nessun_robot": "There are no Tuya robot vacuums in your account.",
       "cloud_errore": "Could not read the devices from the Tuya cloud. Try again later.",
-      "versione_non_supportata": "The robot uses local protocol {versione}: for now Nexus Robot speaks only 3.3.",
-      "mappa_diversa": "The robot answers, but its data are numbered differently from the map Nexus Robot knows: commands would go to the wrong functions. Set it up with the app, which reads the robot's own map.",
+      "versione_non_supportata": "The robot uses local protocol {versione}: for now Nexus Robot Vacuum speaks only 3.3.",
+      "mappa_diversa": "The robot answers, but its data are numbered differently from the map Nexus Robot Vacuum knows: commands would go to the wrong functions. Set it up with the app, which reads the robot's own map.",
       "reauth_successful": "Robot reconnected.",
       "dati_aggiornati": "The robot was already connected: key, data and address are updated.",
       "robot_non_trovato": "The robot to reconnect is not in this account: log in to the app with the account it is paired with."

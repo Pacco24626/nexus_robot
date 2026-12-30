@@ -1,4 +1,4 @@
-"""Costanti dell'integrazione Nexus Robot."""
+"""Costanti dell'integrazione Nexus Robot Vacuum."""
 
 from __future__ import annotations
 

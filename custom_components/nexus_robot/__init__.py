@@ -1,4 +1,4 @@
-"""Nexus Robot: robot aspirapolvere Tuya comandati in rete locale, senza cloud.
+"""Nexus Robot Vacuum: robot aspirapolvere Tuya comandati in rete locale, senza cloud.
 
 L'integrazione tiene aperto un collegamento locale (protocollo Tuya 3.3) con il
 robot: lo stato arriva nell'istante in cui cambia e i comandi partono anche con

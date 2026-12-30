@@ -42,13 +42,13 @@ def _semplici(robot: Robot) -> list[DescrizioneSensore]:
                            options=["nessuno", *etichette, "sconosciuto"], valore=lambda r: r.avviso),
         DescrizioneSensore(key="area_pulizia", codice="clean_area", translation_key="area_pulizia",
                            device_class=SensorDeviceClass.AREA, native_unit_of_measurement=UnitOfArea.SQUARE_METERS,
-                           state_class=SensorStateClass.MEASUREMENT),
+                           suggested_display_precision=0, state_class=SensorStateClass.MEASUREMENT),
         DescrizioneSensore(key="tempo_pulizia", codice="clean_time", translation_key="tempo_pulizia",
                            device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.MINUTES,
-                           state_class=SensorStateClass.MEASUREMENT),
+                           suggested_display_precision=0, state_class=SensorStateClass.MEASUREMENT),
         DescrizioneSensore(key="area_totale", codice="total_clean_area", translation_key="area_totale",
                            device_class=SensorDeviceClass.AREA, native_unit_of_measurement=UnitOfArea.SQUARE_METERS,
-                           state_class=SensorStateClass.TOTAL_INCREASING),
+                           suggested_display_precision=0, state_class=SensorStateClass.TOTAL_INCREASING),
         DescrizioneSensore(key="tempo_totale", codice="total_clean_time", translation_key="tempo_totale",
                            device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.MINUTES,
                            suggested_unit_of_measurement=UnitOfTime.HOURS, suggested_display_precision=0,
@@ -99,6 +99,11 @@ class SensoreRobot(EntitaRobot, SensorEntity):
         self.entity_description = descrizione
         self._codice = descrizione.codice
         self._attr_native_unit_of_measurement = _unita(robot, descrizione)
+        # superfici e minuti: interi, oppure i decimali che il robot dichiara
+        # (12,5 m² con scale 1). Il tempo totale no: e' convertito in ore apposta.
+        scala = robot.mappa.get(descrizione.codice or "", {}).get("scale")
+        if scala and descrizione.suggested_display_precision == 0 and descrizione.suggested_unit_of_measurement is None:
+            self._attr_suggested_display_precision = int(scala)
 
     @property
     def native_value(self) -> Any:

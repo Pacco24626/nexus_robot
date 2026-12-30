@@ -1,5 +1,5 @@
 /**
- * Nexus Robot — card del robot aspirapolvere.
+ * Nexus Robot Vacuum — card del robot aspirapolvere.
  *
  * Il robot visto dall'alto: la ghiera e' la batteria, le spazzole girano sotto
  * la scocca e il pavimento scorre mentre pulisce. Sotto: i comandi giusti per
@@ -16,9 +16,9 @@
  * Il disegno si collauda in tests/card/prova_card.html.
  */
 
-const VERSIONE_CARD = "0.1.0";
+const VERSIONE_CARD = "0.1.1";
 const DOMINIO = "nexus_robot";
-const NOME_INTEGRAZIONE = "Nexus Robot";
+const NOME_INTEGRAZIONE = "Nexus Robot Vacuum";
 const DESCRIZIONE_CARD = "Il robot aspirapolvere in una card: stato animato, comandi, avvisi con cosa fare, ricambi con stima.";
 
 // Funzioni dell'entita' aspirapolvere (VacuumEntityFeature di Home Assistant)
@@ -341,7 +341,7 @@ export function trovaEntita(hass, vacId) {
   return trovate;
 }
 
-/** Il primo aspirapolvere di Nexus Robot, per la card appena aggiunta. */
+/** Il primo aspirapolvere di Nexus Robot Vacuum, per la card appena aggiunta. */
 export function trovaAspirapolvere(hass) {
   const registro = (hass && hass.entities) || {};
   const dalRegistro = Object.keys(registro).find((id) => id.startsWith("vacuum.") && registro[id].platform === DOMINIO);

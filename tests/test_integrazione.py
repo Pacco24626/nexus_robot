@@ -197,6 +197,57 @@ async def test_diagnostica_senza_chiave(hass: HomeAssistant, voce):
     assert dati["robot"]["collegato"] is True
 
 
+async def test_superfici_e_minuti_senza_decimali(hass: HomeAssistant, voce):
+    """Senza indicazione HA mostra «1714,00 m²» e «42,00 min»: visto sull'HA vero il 30/12."""
+    registro = er.async_get(hass)
+    for chiave in ("area_pulizia", "area_totale", "tempo_pulizia"):
+        voce_entita = registro.async_get(_eid(hass, "sensor", chiave))
+        assert voce_entita.options["sensor"]["suggested_display_precision"] == 0, chiave
+
+
+async def test_decimali_corretti_anche_su_una_installazione_esistente(hass: HomeAssistant, finto):
+    """La 0.1.0 lasciava 2 decimali nel registro: dopo l'aggiornamento diventano 0."""
+    import json
+
+    entry = MockConfigEntry(domain=DOMAIN, data=dict(DATI), unique_id=ID, title="Turbo")
+    entry.add_to_hass(hass)
+    registro = er.async_get(hass)
+    for chiave in ("area_pulizia", "area_totale", "tempo_pulizia"):
+        vecchia = registro.async_get_or_create(
+            "sensor", DOMAIN, f"{ID}_{chiave}", config_entry=entry, suggested_object_id=f"turbo_{chiave}"
+        )
+        registro.async_update_entity_options(vecchia.entity_id, "sensor", {"suggested_display_precision": 2})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    for chiave in ("area_pulizia", "area_totale", "tempo_pulizia"):
+        voce_entita = registro.async_get(_eid(hass, "sensor", chiave))
+        assert voce_entita.options["sensor"]["suggested_display_precision"] == 0, chiave
+        assert json.loads(voce_entita.display_json_repr)["dp"] == 0, chiave
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_decimali_dalla_scala_del_robot(hass: HomeAssistant, finto):
+    """Un robot che manda la superficie con un decimale (scale 1): 4,5 m², non 5."""
+    from custom_components.nexus_robot.const import MAPPA_STANDARD
+
+    mappa = {k: dict(v) for k, v in MAPPA_STANDARD.items()}
+    mappa["clean_area"]["scale"] = 1
+    entry = MockConfigEntry(domain=DOMAIN, data={**DATI, "mappa": mappa}, unique_id=ID, title="Turbo")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    robot = hass.data[DOMAIN][entry.entry_id]
+    await _aspetta(lambda: robot.collegato)
+    await hass.async_block_till_done()
+    registro = er.async_get(hass)
+    assert registro.async_get(_eid(hass, "sensor", "area_pulizia")).options["sensor"]["suggested_display_precision"] == 1
+    assert registro.async_get(_eid(hass, "sensor", "area_totale")).options["sensor"]["suggested_display_precision"] == 0
+    assert float(_stato(hass, "sensor", "area_pulizia").state) == 4.5  # il robot finto manda 45
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
 # -- dalla revisione del 29/12 --------------------------------------------------------
 async def test_avviso_senza_nome(hass: HomeAssistant, voce, finto):
     """Un bit di fault senza etichetta: «errore», Avviso «sconosciuto», Problema acceso."""
